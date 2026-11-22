@@ -1,0 +1,47 @@
+{% if recipes %}
+  <p class="small text-muted mb-2">Рецептов: {{ recipes|length }}</p>
+  <div class="d-grid gap-2">
+    {% for recipe in recipes %}
+      <article class="recipe-entry">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+          <h3 class="recipe-title mb-0">{{ recipe.title }}</h3>
+          <span class="recipe-time">{{ recipe.minutes }} мин</span>
+        </div>
+        <details class="recipe-details mt-2">
+          <summary>Состав и приготовление</summary>
+          <div class="row g-3 pt-3">
+            <section class="col-sm-5">
+              <h4>Ингредиенты</h4>
+              <p class="recipe-text mb-0">{{ recipe.ingredients }}</p>
+            </section>
+            <section class="col-sm-7">
+              <h4>Приготовление</h4>
+              <p class="recipe-text mb-0">{{ recipe.instructions }}</p>
+            </section>
+          </div>
+        </details>
+        {% if source == 'db' %}
+          <div class="d-flex flex-wrap gap-3 mt-2">
+            <a href="{% url 'recipes:edit' recipe.pk %}" aria-label="Изменить рецепт «{{ recipe.title }}»">Изменить</a>
+            <a class="delete-link" href="{% url 'recipes:delete' recipe.pk %}" aria-label="Удалить рецепт «{{ recipe.title }}»">Удалить</a>
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="catalog-empty">
+    <span class="book-mark" aria-hidden="true"></span>
+    {% if query %}
+      <h3>По вашему запросу ничего не найдено</h3>
+      <p>Попробуйте другое слово или очистите поле поиска.</p>
+    {% else %}
+      <h3>Рецептов пока нет</h3>
+      {% if source == 'db' %}
+        <p>Сохраните первый рецепт в SQLite с помощью формы.</p>
+      {% else %}
+        <p>Сохраните рецепт через форму или <a href="{% url 'recipes:import' %}">загрузите файл</a>.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endif %}
