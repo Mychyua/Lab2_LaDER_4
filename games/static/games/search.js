@@ -1,6 +1,6 @@
-const searchForm = document.querySelector("#recipe-search");
+const searchForm = document.querySelector("#game-search");
 const searchInput = document.querySelector("#search-query");
-const results = document.querySelector("#recipe-results");
+const results = document.querySelector("#game-results");
 const searchStatus = document.querySelector("#search-status");
 let timer;
 let pendingRequest;

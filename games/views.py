@@ -10,9 +10,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .forms import AddRecipeForm, DUPLICATE_MESSAGE, FILE_FORMATS, RecipeForm, SOURCES, UploadForm
-from .models import Recipe
-from .recipe_files import RECIPE_FIELDS, load_catalog, read_recipes, save_file, write_recipes
+from .forms import AddGameForm, BoardGameForm, DUPLICATE_MESSAGE, FILE_FORMATS, SOURCES, UploadForm
+from .game_files import GAME_FIELDS, load_catalog, read_games, save_file, write_games
+from .models import BoardGame
 
 
 def selected_source(request):
@@ -21,7 +21,7 @@ def selected_source(request):
 
 
 def catalog_url(source="db"):
-    return f"{reverse('recipes:catalog')}?source={source}#recipes"
+    return f"{reverse('games:catalog')}?source={source}"
 
 
 def search_query(request):
@@ -30,48 +30,69 @@ def search_query(request):
 
 def search_database(query):
     if not query:
-        return Recipe.objects.all()
+        return BoardGame.objects.all()
 
     # SQLite выполняет REGEXP через Django, поэтому поиск учитывает и кириллицу.
     pattern = re.escape(query)
-    return Recipe.objects.filter(
-        Q(title__iregex=pattern) | Q(ingredients__iregex=pattern) | Q(instructions__iregex=pattern)
+    return BoardGame.objects.filter(
+        Q(title__iregex=pattern) | Q(publisher__iregex=pattern)
+        | Q(category__iregex=pattern) | Q(description__iregex=pattern)
     )
 
 
 def save_database(form):
-    recipe = form.save(commit=False)
+    game = form.save(commit=False)
     try:
-        if recipe.pk is None:
-            recipe.save()
+        if game.pk is None:
+            game.save()
         else:
-            values = {field: form.cleaned_data[field] for field in RECIPE_FIELDS}
-            if not Recipe.objects.filter(pk=recipe.pk).update(**values):
-                raise Http404("Рецепт уже удалён.")
+            values = {field: form.cleaned_data[field] for field in GAME_FIELDS}
+            if not BoardGame.objects.filter(pk=game.pk).update(**values):
+                raise Http404("Игра уже удалена.")
     except IntegrityError:
-        # Ограничение SQLite сработает, даже если дубль записали после проверки формы.
-        values = {field: form.cleaned_data[field] for field in RECIPE_FIELDS}
-        if not Recipe.objects.filter(**values).exclude(pk=recipe.pk).exists():
+        # SQLite проверяет пару полей и при одновременной отправке двух форм.
+        duplicates = BoardGame.objects.filter(title=game.title, publisher=game.publisher)
+        if not duplicates.exclude(pk=game.pk).exists():
             raise
         form.add_error(None, DUPLICATE_MESSAGE)
         return False
     return True
 
 
-@require_http_methods(["GET", "POST"])
+@require_safe
 def catalog(request):
     source = selected_source(request)
-    form = AddRecipeForm(initial={"storage": source})
+    query = search_query(request) if source == "db" else ""
+    file_errors = []
+    if source == "db":
+        games = search_database(query)
+    else:
+        games, file_errors = load_catalog(source)
+
+    return render(request, "games/catalog.html", {
+        "source": source,
+        "sources": SOURCES,
+        "source_name": SOURCES[source],
+        "games": games,
+        "query": query,
+        "file_errors": file_errors,
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def add_game(request):
+    source = selected_source(request)
+    form = AddGameForm(initial={"storage": source})
     if request.method == "POST":
-        form = AddRecipeForm(request.POST)
+        form = AddGameForm(request.POST)
         if form.is_valid():
             storage = form.cleaned_data["storage"]
             if storage == "db":
                 saved = save_database(form)
             else:
+                data = {field: form.cleaned_data[field] for field in GAME_FIELDS}
                 try:
-                    recipe = {field: form.cleaned_data[field] for field in RECIPE_FIELDS}
-                    save_file(write_recipes([recipe], storage), storage)
+                    save_file(write_games([data], storage), storage)
                 except OSError:
                     form.add_error(None, "Не удалось записать файл на сервере.")
                     saved = False
@@ -79,63 +100,48 @@ def catalog(request):
                     saved = True
 
             if saved:
-                messages.success(request, f"Рецепт сохранён в {SOURCES[storage]}.")
+                messages.success(request, f"Игра сохранена в {SOURCES[storage]}.")
                 return redirect(catalog_url(storage))
 
-    query = search_query(request) if source == "db" else ""
-    file_errors = []
-    if source == "db":
-        recipes = search_database(query)
-    else:
-        recipes, file_errors = load_catalog(source)
-
-    return render(request, "recipes/catalog.html", {
-        "form": form,
-        "source": source,
-        "sources": SOURCES,
-        "source_name": SOURCES[source],
-        "recipes": recipes,
-        "query": query,
-        "file_errors": file_errors,
-    })
+    return render(request, "games/game_form.html", {"form": form, "source": source})
 
 
 @require_safe
 def search(request):
     query = search_query(request)
-    return render(request, "recipes/results.html", {
-        "recipes": search_database(query),
+    return render(request, "games/results.html", {
+        "games": search_database(query),
         "source": "db",
         "query": query,
     })
 
 
 @require_http_methods(["GET", "POST"])
-def edit_recipe(request, pk):
-    recipe = get_object_or_404(Recipe, pk=pk)
-    form = RecipeForm(instance=recipe)
+def edit_game(request, pk):
+    game = get_object_or_404(BoardGame, pk=pk)
+    form = BoardGameForm(instance=game)
     if request.method == "POST":
-        form = RecipeForm(request.POST, instance=recipe)
+        form = BoardGameForm(request.POST, instance=game)
         if form.is_valid() and save_database(form):
             messages.success(request, "Изменения сохранены.")
             return redirect(catalog_url())
 
-    return render(request, "recipes/edit.html", {"form": form, "recipe": recipe})
+    return render(request, "games/game_form.html", {"form": form, "game": game, "source": "db"})
 
 
 @require_http_methods(["GET", "POST"])
-def delete_recipe(request, pk):
-    recipe = get_object_or_404(Recipe, pk=pk)
+def delete_game(request, pk):
+    game = get_object_or_404(BoardGame, pk=pk)
     if request.method == "POST":
-        recipe.delete()
-        messages.success(request, "Рецепт удалён.")
+        game.delete()
+        messages.success(request, "Игра удалена.")
         return redirect(catalog_url())
 
-    return render(request, "recipes/delete.html", {"recipe": recipe})
+    return render(request, "games/delete.html", {"game": game})
 
 
 @require_http_methods(["GET", "POST"])
-def import_recipes(request):
+def import_games(request):
     form = UploadForm()
     if request.method == "POST":
         form = UploadForm(request.POST, request.FILES)
@@ -144,34 +150,34 @@ def import_recipes(request):
             file_format = Path(upload.name).suffix.lower()[1:]
             try:
                 content = upload.read()
-                recipes = read_recipes(content, file_format)
+                games = read_games(content, file_format)
                 save_file(content, file_format)
             except ValidationError as error:
                 form.add_error("file", error)
             except OSError:
                 form.add_error("file", "Не удалось сохранить файл на сервере.")
             else:
-                messages.success(request, f"Файл загружен в {FILE_FORMATS[file_format]}. Рецептов: {len(recipes)}.")
+                messages.success(request, f"Файл загружен в {FILE_FORMATS[file_format]}. Игр: {len(games)}.")
                 return redirect(catalog_url(file_format))
 
-    return render(request, "recipes/import.html", {"form": form})
+    return render(request, "games/import.html", {"form": form})
 
 
 @require_safe
-def export_recipes(request, file_format):
+def export_games(request, file_format):
     if file_format not in FILE_FORMATS:
         raise Http404("Неизвестный формат файла.")
 
     source = selected_source(request)
     if source == "db":
-        recipes = Recipe.objects.values(*RECIPE_FIELDS)
+        games = BoardGame.objects.values(*GAME_FIELDS)
     else:
-        recipes, file_errors = load_catalog(source)
+        games, file_errors = load_catalog(source)
         if file_errors:
             messages.error(request, "Экспорт невозможен. Проверьте ошибки чтения файлов в каталоге.")
             return redirect(catalog_url(source))
 
     content_type = f"application/{file_format}; charset=utf-8"
-    response = HttpResponse(write_recipes(recipes, file_format), content_type=content_type)
-    response["Content-Disposition"] = f'attachment; filename="recipes.{file_format}"'
+    response = HttpResponse(write_games(games, file_format), content_type=content_type)
+    response["Content-Disposition"] = f'attachment; filename="games.{file_format}"'
     return response

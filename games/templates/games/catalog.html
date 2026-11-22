@@ -1,0 +1,61 @@
+{% extends 'games/base.html' %}
+{% load static %}
+{% block title %}Настольные игры · Полка игр{% endblock %}
+{% block scripts %}
+  {% if source == 'db' %}<script src="{% static 'games/search.js' %}" defer></script>{% endif %}
+{% endblock %}
+{% block content %}
+  <header class="catalog-heading">
+    <h1>Настольные игры</h1>
+    <a class="btn btn-primary" href="{% url 'games:add' %}?source={{ source }}">
+      <span aria-hidden="true">＋</span> Добавить игру
+    </a>
+  </header>
+
+  <section class="catalog-tools" aria-label="Управление каталогом">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="tool-label">Источник</span>
+        <nav class="source-nav" aria-label="Источник данных">
+          {% for key, name in sources.items %}
+            <a href="{% url 'games:catalog' %}?source={{ key }}"
+               {% if source == key %}aria-current="page"{% endif %}>{{ name }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Экспорт из {{ source_name }}">
+        <span class="tool-label">Экспорт</span>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'games:export' 'json' %}?source={{ source }}" aria-label="Скачать JSON">JSON</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'games:export' 'xml' %}?source={{ source }}" aria-label="Скачать XML">XML</a>
+      </div>
+    </div>
+
+    {% if source == 'db' %}
+      <form class="search-form" id="game-search" method="get" role="search"
+            action="{% url 'games:catalog' %}" data-search-url="{% url 'games:search' %}">
+        <label for="search-query" class="visually-hidden">Поиск игр в SQLite</label>
+        <input type="hidden" name="source" value="db">
+        <div class="position-relative">
+          <span class="search-mark" aria-hidden="true"></span>
+          <input class="form-control search-input" id="search-query" name="q" type="search"
+                 value="{{ query }}" maxlength="100" placeholder="Название, издатель, жанр или описание">
+        </div>
+        <noscript><button class="btn btn-outline-secondary mt-2" type="submit">Найти</button></noscript>
+      </form>
+      <p id="search-status" class="text-danger small mb-0 mt-2" role="status" hidden></p>
+    {% endif %}
+  </section>
+
+  {% if file_errors %}
+    <div class="alert alert-warning" role="status">
+      <p class="fw-semibold mb-1">Некоторые файлы не удалось прочитать.</p>
+      <ul class="mb-0">
+        {% for error in file_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <section id="game-results" aria-label="Список игр" aria-live="polite">
+    {% include 'games/results.html' %}
+  </section>
+{% endblock %}

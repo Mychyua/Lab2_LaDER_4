@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<games>
+  <game>
+    <title>Следы в тумане</title>
+    <publisher>Фонарь</publisher>
+    <category>Кооперативная</category>
+    <min_players>2</min_players>
+    <max_players>5</max_players>
+    <minutes>60</minutes>
+    <description>Команда исследует окрестности и ищет пропавшего проводника до наступления темноты.</description>
+  </game>
+</games>

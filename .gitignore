@@ -7,5 +7,6 @@ __pycache__/
 # Локальные данные и собранная статика
 db.sqlite3*
 /uploads/
+/game_uploads/
 /staticfiles/
 .env

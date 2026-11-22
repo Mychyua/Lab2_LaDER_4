@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "recipes",
+    "games",
 ]
 
 MIDDLEWARE = [
@@ -36,8 +36,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
-ROOT_URLCONF = "recipe_project.urls"
-WSGI_APPLICATION = "recipe_project.wsgi.application"
+ROOT_URLCONF = "game_catalog.urls"
+WSGI_APPLICATION = "game_catalog.wsgi.application"
 
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -72,8 +72,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-RECIPE_FILES_DIR = BASE_DIR / "uploads"
-MAX_RECIPE_FILE_SIZE = 1024 * 1024
+GAME_FILES_DIR = BASE_DIR / "game_uploads"
+MAX_GAME_FILE_SIZE = 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FILES = 1
 
 if HOST:

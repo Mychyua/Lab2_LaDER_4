@@ -1,0 +1,53 @@
+{% if games %}
+  <p class="tool-label mb-2">Игр в списке: {{ games|length }}</p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    {% for game in games %}
+      <div class="col">
+        <article class="card game-card h-100">
+          <div class="card-body">
+            <p class="game-category">{{ game.category }}</p>
+            <h2 class="game-title">{{ game.title }}</h2>
+            <p class="game-publisher">Издатель: {{ game.publisher }}</p>
+
+            <dl class="game-facts">
+              <div>
+                <dt>Игроки</dt>
+                <dd>{{ game.min_players }}{% if game.min_players != game.max_players %}–{{ game.max_players }}{% endif %}</dd>
+              </div>
+              <div>
+                <dt>Партия</dt>
+                <dd>{{ game.minutes }} мин</dd>
+              </div>
+            </dl>
+
+            <details class="game-details">
+              <summary>Об игре</summary>
+              <p class="game-description mb-0 mt-2">{{ game.description }}</p>
+            </details>
+          </div>
+          {% if source == 'db' %}
+            <div class="game-actions">
+              <a href="{% url 'games:edit' game.pk %}" aria-label="Изменить игру «{{ game.title }}»">Изменить</a>
+              <a class="delete-link" href="{% url 'games:delete' game.pk %}" aria-label="Удалить игру «{{ game.title }}»">Удалить</a>
+            </div>
+          {% endif %}
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="catalog-empty">
+    <span class="game-mark" aria-hidden="true"></span>
+    {% if query %}
+      <h2>По вашему запросу ничего не найдено</h2>
+      <p>Попробуйте другое слово или очистите поиск.</p>
+    {% else %}
+      <h2>В этом источнике пока нет игр</h2>
+      {% if source == 'db' %}
+        <p>Добавьте игру, чтобы она появилась в каталоге SQLite.</p>
+      {% else %}
+        <p><a href="{% url 'games:import' %}">Импортируйте файл</a> или сохраните игру в этом формате.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endif %}
