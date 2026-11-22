@@ -1,0 +1,29 @@
+{% extends 'games/base.html' %}
+{% load static %}
+{% block title %}Импорт игр · Полка игр{% endblock %}
+{% block content_width %}page-narrow{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'games:catalog' %}">← К каталогу</a>
+  <header class="page-heading">
+    <h1>Импорт игр</h1>
+    <p class="text-muted mb-0">Игры появятся в источнике JSON или XML в зависимости от формата файла.</p>
+  </header>
+  <div class="card form-card">
+    <div class="card-body">
+      {# multipart/form-data отправляет содержимое файла, чтобы Django мог прочитать его через request.FILES. #}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% include 'games/form_fields.html' %}
+        <button class="btn btn-primary mt-4" type="submit">Загрузить файл</button>
+      </form>
+    </div>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      {# Примеры лежат в статике. Их можно скачать, изучить структуру и загрузить обратно. #}
+      <span class="tool-label">Файлы для пробного импорта</span>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{% static 'games/examples/games.json' %}" download>Пример JSON</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% static 'games/examples/games.xml' %}" download>Пример XML</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

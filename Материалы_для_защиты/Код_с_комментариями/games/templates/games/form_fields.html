@@ -1,0 +1,23 @@
+{# Общие ошибки выводятся сверху, например совпадение названия и издателя. #}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger" role="alert">
+    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+  </div>
+{% endif %}
+<div class="form-fields">
+  {# Каждое поле получает подпись, виджет, пояснение и адресную ошибку, если она есть. #}
+  {% for field in form %}
+    <div class="form-field field-{{ field.name }}">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}
+        <div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>
+      {% endif %}
+      {% if field.errors %}
+        <div class="small text-danger mt-1" id="{{ field.auto_id }}_error">
+          {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,123 @@
+/*
+ * Soft Editorial Minimalism — design tokens
+ * Load this file before components.css and layout.css.
+ */
+
+/* Цвета, размеры и отступы объявлены переменными, чтобы использовать один набор значений на разных страницах. */
+:root {
+  /* Warm, low-saturation palette */
+  --color-paper: #f7f3ec;
+  --color-cream: #fffcf7;
+  --color-surface: #fbf8f2;
+  --color-surface-raised: #fffdf9;
+  --color-sand: #ede5da;
+  --color-stone: #ded3c5;
+  --color-border: #e7dfd4;
+  --color-border-strong: #d7cbbd;
+
+  --color-ink: #302a24;
+  --color-ink-soft: #51483f;
+  --color-muted: #82776d;
+  --color-subtle: #a49a90;
+
+  --color-sage: #87927b;
+  --color-sage-dark: #68745f;
+  --color-sage-soft: #e8ece3;
+  --color-clay: #a87860;
+  --color-clay-dark: #875d49;
+  --color-clay-soft: #f2e7df;
+
+  --color-success: #687d64;
+  --color-success-bg: #edf2e9;
+  --color-warning: #9a7745;
+  --color-warning-bg: #f6f0e3;
+  --color-danger: #a65e55;
+  --color-danger-bg: #f7eae7;
+  --color-info: #687d88;
+  --color-info-bg: #eaf0f2;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Semantic theme defaults */
+  --color-accent: var(--color-sage-dark);
+  --color-accent-hover: #58664f;
+  --color-accent-soft: var(--color-sage-soft);
+  --color-accent-contrast: #ffffff;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", "Baskerville", Georgia, serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: clamp(1.5rem, 2vw, 1.9rem);
+  --text-3xl: clamp(2rem, 3.5vw, 3rem);
+  --text-4xl: clamp(2.5rem, 5vw, 4.25rem);
+
+  --line-tight: 1.12;
+  --line-normal: 1.55;
+  --line-loose: 1.75;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+
+  /* Shape and depth */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 2px 12px rgb(54 43 31 / 4%);
+  --shadow-card: 0 8px 28px rgb(54 43 31 / 5%);
+  --shadow-popover: 0 16px 44px rgb(54 43 31 / 12%);
+
+  /* Layout */
+  --content-width: 1180px;
+  --reading-width: 760px;
+  --sidebar-width: 248px;
+  --header-height: 72px;
+
+  /* Motion */
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+  --duration-slow: 360ms;
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgb(135 146 123 / 25%);
+}
+
+/* Optional project accents: set data-accent on the body or app shell. */
+[data-accent="sage"] {
+  --color-accent: var(--color-sage-dark);
+  --color-accent-hover: #58664f;
+  --color-accent-soft: var(--color-sage-soft);
+}
+
+[data-accent="clay"] {
+  --color-accent: var(--color-clay-dark);
+  --color-accent-hover: #754b39;
+  --color-accent-soft: var(--color-clay-soft);
+}
+
+[data-accent="ink"] {
+  --color-accent: #51483f;
+  --color-accent-hover: #302a24;
+  --color-accent-soft: #eee9e2;
+}

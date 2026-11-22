@@ -1,0 +1,18 @@
+{% extends 'games/base.html' %}
+{% block title %}Удаление игры · Полка игр{% endblock %}
+{% block content_width %}page-narrow{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'games:catalog' %}">← К каталогу</a>
+  <header class="page-heading"><h1>Удаление игры</h1></header>
+  <div class="card form-card">
+    <div class="card-body">
+      <p>Удалить игру «<strong>{{ game.title }}</strong>» из SQLite?</p>
+      {# Открытие страницы подтверждения — GET. Кнопка отправляет POST, а «Отмена» возвращает в каталог ссылкой. #}
+      <form method="post" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Удалить игру</button>
+        <a href="{% url 'games:catalog' %}" class="btn btn-outline-secondary">Отмена</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}
