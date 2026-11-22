@@ -23,7 +23,7 @@
           {% endfor %}
         </nav>
       </div>
-      <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Экспорт из {{ source_name }}">
+      <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="{{ export_label }}">
         <span class="tool-label">Экспорт</span>
         <a class="btn btn-sm btn-outline-secondary" href="{% url 'games:export' 'json' %}?source={{ source }}" aria-label="Скачать JSON">JSON</a>
         <a class="btn btn-sm btn-outline-secondary" href="{% url 'games:export' 'xml' %}?source={{ source }}" aria-label="Скачать XML">XML</a>

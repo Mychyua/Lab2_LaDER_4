@@ -2,7 +2,7 @@
 {% block title %}Удаление игры · Полка игр{% endblock %}
 {% block content_width %}page-narrow{% endblock %}
 {% block content %}
-  <a class="back-link" href="{% url 'games:catalog' %}">← К каталогу</a>
+  <a class="back-link" href="{{ back_url }}">← К каталогу</a>
   <header class="page-heading"><h1>Удаление игры</h1></header>
   <div class="card form-card">
     <div class="card-body">
@@ -10,7 +10,7 @@
       <form method="post" class="d-flex flex-wrap gap-2">
         {% csrf_token %}
         <button type="submit" class="btn btn-danger">Удалить игру</button>
-        <a href="{% url 'games:catalog' %}" class="btn btn-outline-secondary">Отмена</a>
+        <a href="{{ back_url }}" class="btn btn-outline-secondary">Отмена</a>
       </form>
     </div>
   </div>

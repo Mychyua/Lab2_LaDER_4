@@ -8,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from .game_files import read_games
 from .models import BoardGame
 
 
@@ -79,6 +80,47 @@ class BoardGameTests(TestCase):
                 self.assertEqual(len(list(self.directory.glob(f"*.{source}"))), 1)
         self.assertEqual(BoardGame.objects.count(), 1)
         self.assertNotContains(self.client.get(CATALOG, {"source": "xml"}), "json вариант")
+
+    def test_all_sources_show_and_export_games_with_correct_actions(self):
+        record = BoardGame.objects.create(**GAME)
+        self.add_game("json", title="Игра из JSON")
+        self.add_game("xml", title="Игра из XML")
+
+        response = self.client.get(CATALOG, {"source": "all"})
+        self.assertContains(response, "Все источники")
+        self.assertContains(response, "Игр в списке: 3")
+        for title in (GAME["title"], "Игра из JSON", "Игра из XML"):
+            self.assertContains(response, title)
+        for source_label in ("SQLite", "JSON", "XML"):
+            self.assertContains(response, f"Источник: {source_label}")
+        self.assertContains(response, reverse("games:edit", args=[record.pk]) + "?source=all")
+        self.assertContains(response, reverse("games:delete", args=[record.pk]) + "?source=all")
+        self.assertNotContains(response, "Изменить игру «Игра из JSON»")
+        self.assertNotContains(response, "Удалить игру «Игра из XML»")
+
+        for file_format in ("json", "xml"):
+            with self.subTest(file_format=file_format):
+                export = self.client.get(reverse("games:export", args=[file_format]), {"source": "all"})
+                games = read_games(export.content, file_format)
+                self.assertEqual(
+                    [game["title"] for game in games],
+                    [GAME["title"], "Игра из JSON", "Игра из XML"],
+                )
+
+    def test_actions_from_all_sources_return_to_combined_catalog(self):
+        all_catalog = CATALOG + "?source=all"
+        add_url = ADD + "?source=all"
+        form = self.client.get(add_url).context["form"]
+        self.assertEqual(form["storage"].value(), "db")
+        self.assertNotIn("all", dict(form.fields["storage"].choices))
+        self.assertRedirects(self.client.post(add_url, {**GAME, "storage": "db"}), all_catalog)
+
+        record = BoardGame.objects.get()
+        edit_url = reverse("games:edit", args=[record.pk]) + "?source=all"
+        self.assertRedirects(self.client.post(edit_url, {**GAME, "minutes": 60}), all_catalog)
+        delete_url = reverse("games:delete", args=[record.pk]) + "?source=all"
+        self.assertContains(self.client.get(delete_url), f'href="{all_catalog}"')
+        self.assertRedirects(self.client.post(delete_url), all_catalog)
 
     def test_file_can_contain_same_game_as_sqlite(self):
         self.add_game()
