@@ -1,7 +1,7 @@
 const searchForm = document.querySelector("#recipe-search");
 const searchInput = document.querySelector("#search-query");
 const results = document.querySelector("#recipe-results");
-const status = document.querySelector("#search-status");
+const searchStatus = document.querySelector("#search-status");
 let timer;
 let pendingRequest;
 
@@ -22,8 +22,8 @@ async function updateResults() {
     }
   } catch (error) {
     if (!request.signal.aborted) {
-      status.textContent = "Не удалось обновить результаты. Попробуйте повторить поиск.";
-      status.hidden = false;
+      searchStatus.textContent = "Не удалось обновить результаты. Попробуйте повторить поиск.";
+      searchStatus.hidden = false;
     }
   }
 }
@@ -31,7 +31,7 @@ async function updateResults() {
 function scheduleSearch(delay) {
   clearTimeout(timer);
   pendingRequest?.abort();
-  status.hidden = true;
+  searchStatus.hidden = true;
   timer = setTimeout(updateResults, delay);
 }
 

@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Каталог рецептов{% endblock %} · Книга рецептов</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'recipes/vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'recipes/css/variables.css' %}">
   <link rel="stylesheet" href="{% static 'recipes/css/style.css' %}">
@@ -18,7 +19,7 @@
         Книга рецептов
       </a>
       <div class="d-flex flex-wrap gap-3">
-        <a class="site-link" href="{% url 'recipes:catalog' %}">Каталог</a>
+        <a class="site-link" href="{% url 'recipes:catalog' %}#recipes">Каталог</a>
         <a class="site-link" href="{% url 'recipes:import' %}">Импорт файла</a>
       </div>
     </nav>

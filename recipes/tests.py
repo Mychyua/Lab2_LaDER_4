@@ -67,6 +67,7 @@ class RecipeTests(TestCase):
 
     def test_rejects_wrong_values(self):
         response = self.add_recipe(title="Название\nв две строки", minutes=1441, ingredients="  ")
+        self.assertContains(response, 'min="1" max="1440"')
         form = response.context["form"]
         self.assertSetEqual(set(form.errors), {"title", "minutes", "ingredients"})
         self.assertFalse(Recipe.objects.exists())

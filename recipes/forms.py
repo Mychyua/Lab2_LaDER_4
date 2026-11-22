@@ -13,12 +13,16 @@ DUPLICATE_MESSAGE = "Такой рецепт уже есть в SQLite."
 
 
 class RecipeForm(forms.ModelForm):
+    minutes = forms.IntegerField(
+        label="Время, мин", min_value=1, max_value=1440,
+        widget=forms.NumberInput(attrs={"placeholder": "25"}),
+    )
+
     class Meta:
         model = Recipe
         fields = ["title", "minutes", "ingredients", "instructions"]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "Например, сырники"}),
-            "minutes": forms.NumberInput(attrs={"placeholder": "25", "min": 1, "max": 1440}),
             "ingredients": forms.Textarea(attrs={"rows": 3, "placeholder": "Творог — 400 г"}),
             "instructions": forms.Textarea(attrs={"rows": 3, "placeholder": "Опишите шаги приготовления"}),
         }
