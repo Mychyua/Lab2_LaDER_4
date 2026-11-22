@@ -46,6 +46,8 @@ class BoardGameTests(TestCase):
         self.assertNotContains(response, 'name="title"')
         response = self.client.get(ADD, {"source": "json"})
         self.assertEqual(response.context["form"]["storage"].value(), "json")
+        self.assertContains(response, "<h1>Добавление игры</h1>")
+        self.assertNotContains(response, "multipart/form-data")
 
     def test_saves_to_sqlite_and_displays_card(self):
         response = self.add_game()
@@ -168,6 +170,11 @@ class BoardGameTests(TestCase):
         self.assertEqual(json.loads(as_json.content), [GAME])
 
     def test_examples_can_be_imported(self):
+        response = self.client.get(IMPORT)
+        self.assertContains(response, "<h1>Импорт игр</h1>")
+        self.assertContains(response, 'enctype="multipart/form-data"')
+        self.assertContains(response, "Пример JSON")
+        self.assertContains(response, "Пример XML")
         directory = Path(__file__).parent / "static/games/examples"
         for file_format, title in (("json", "Остров маяков"), ("xml", "Следы в тумане")):
             with self.subTest(file_format=file_format):

@@ -103,7 +103,13 @@ def add_game(request):
                 messages.success(request, f"Игра сохранена в {SOURCES[storage]}.")
                 return redirect(catalog_url(storage))
 
-    return render(request, "games/game_form.html", {"form": form, "source": source})
+    return render(request, "games/form.html", {
+        "form": form,
+        "heading": "Добавление игры",
+        "description": "Укажите параметры партии и выберите, куда сохранить игру.",
+        "submit_label": "Сохранить игру",
+        "back_url": catalog_url(source),
+    })
 
 
 @require_safe
@@ -126,7 +132,13 @@ def edit_game(request, pk):
             messages.success(request, "Изменения сохранены.")
             return redirect(catalog_url())
 
-    return render(request, "games/game_form.html", {"form": form, "game": game, "source": "db"})
+    return render(request, "games/form.html", {
+        "form": form,
+        "heading": "Редактирование игры",
+        "description": "Изменения будут сохранены в SQLite.",
+        "submit_label": "Сохранить изменения",
+        "back_url": catalog_url(),
+    })
 
 
 @require_http_methods(["GET", "POST"])
@@ -160,7 +172,14 @@ def import_games(request):
                 messages.success(request, f"Файл загружен в {FILE_FORMATS[file_format]}. Игр: {len(games)}.")
                 return redirect(catalog_url(file_format))
 
-    return render(request, "games/import.html", {"form": form})
+    return render(request, "games/form.html", {
+        "form": form,
+        "heading": "Импорт игр",
+        "description": "Игры появятся в источнике JSON или XML в зависимости от формата файла.",
+        "submit_label": "Загрузить файл",
+        "back_url": reverse("games:catalog"),
+        "show_examples": True,
+    })
 
 
 @require_safe
