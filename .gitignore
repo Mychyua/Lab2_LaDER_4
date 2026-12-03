@@ -1,12 +1,7 @@
-# Окружение, кэш и настройки редактора
 .venv/
 __pycache__/
-*.py[cod]
-.vscode/
-
-# Локальные данные и собранная статика
-db.sqlite3*
-/uploads/
-/game_uploads/
-/staticfiles/
+*.pyc
+db.sqlite3
+uploads/
+staticfiles/
 .env

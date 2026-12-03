@@ -1,0 +1,15 @@
+{% extends "recipes/base.html" %}
+{% block title %}Удаление рецепта{% endblock %}
+
+{% block content %}
+  <div class="card mx-auto" style="max-width: 42rem">
+    <div class="card-body">
+      <h1 class="h3">Удалить «{{ recipe.title }}»?</h1>
+      <form method="post" class="d-flex gap-2 mt-3">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Удалить</button>
+        <a class="btn btn-outline-secondary" href="{% url 'catalog' %}?source=db">Отмена</a>
+      </form>
+    </div>
+  </div>
+{% endblock %}

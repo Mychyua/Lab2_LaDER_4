@@ -1,0 +1,46 @@
+{% extends "recipes/base.html" %}
+{% load static %}
+
+{% block head %}
+  {% if source == "db" %}
+    <script src="{% static 'recipes/search.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <h1 class="h2 m-0">Каталог рецептов</h1>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'add_recipe' %}?source={{ source }}">Добавить рецепт</a>
+      <a class="btn btn-outline-secondary" href="{% url 'import_recipes' %}">Импорт XML</a>
+      <a class="btn btn-outline-secondary" href="{% url 'export_recipes' %}?source={{ source }}">Скачать XML</a>
+    </div>
+  </div>
+
+  <nav class="nav nav-tabs mb-3" aria-label="Источник рецептов">
+    <a class="nav-link{% if source == 'db' %} active{% endif %}" href="?source=db">SQLite</a>
+    <a class="nav-link{% if source == 'xml' %} active{% endif %}" href="?source=xml">Файлы XML</a>
+  </nav>
+
+  {% if source == "db" %}
+    <form id="recipe-search" action="{% url 'catalog' %}" method="get"
+          data-search-url="{% url 'search' %}" class="mb-3">
+      <input type="hidden" name="source" value="db">
+      <label for="search-query" class="form-label">Поиск в SQLite</label>
+      <div class="input-group">
+        <input class="form-control" id="search-query" type="search" name="q"
+               maxlength="100" value="{{ query }}" placeholder="Название, ингредиенты, приготовление или заметка">
+        <button class="btn btn-outline-primary" type="submit">Найти</button>
+      </div>
+      <div id="search-error" class="text-danger" role="status"></div>
+    </form>
+  {% endif %}
+
+  {% for error in errors %}
+    <p class="alert alert-warning" role="alert">{{ error }}</p>
+  {% endfor %}
+
+  <div id="recipe-results">
+    {% include "recipes/results.html" %}
+  </div>
+{% endblock %}

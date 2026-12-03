@@ -1,0 +1,32 @@
+<div class="row g-3">
+  {% for recipe in recipes %}
+    <div class="col-12 col-md-6">
+      <article class="card h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <h2 class="card-title h5 text-break">{{ recipe.title }}</h2>
+            <span class="badge text-bg-light">{{ recipe.minutes }} мин</span>
+          </div>
+          <h3 class="h6">Ингредиенты</h3>
+          <p class="text-break">{{ recipe.ingredients|linebreaksbr }}</p>
+          <h3 class="h6">Приготовление</h3>
+          <p class="text-break">{{ recipe.instructions|linebreaksbr }}</p>
+          {% if recipe.notes %}
+            <h3 class="h6">Заметка</h3>
+            <p class="text-break">{{ recipe.notes }}</p>
+          {% endif %}
+          {% if source == "db" %}
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_recipe' recipe.pk %}">Изменить</a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_recipe' recipe.pk %}">Удалить</a>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <div class="col">
+      <p class="alert alert-light mb-0">
+        {% if query %}По запросу ничего не найдено.{% else %}В этом источнике пока нет рецептов.{% endif %}
+      </p>
+    </div>
+  {% endfor %}
+</div>

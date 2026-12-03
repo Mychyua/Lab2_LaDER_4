@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<recipes>
+  <recipe>
+    <title>Овсянка с яблоком</title>
+    <minutes>15</minutes>
+    <ingredients>
+      <ingredient>Овсяные хлопья — 50 г</ingredient>
+      <ingredient>Молоко — 200 мл</ingredient>
+      <ingredient>Яблоко — 1 шт.</ingredient>
+    </ingredients>
+    <instructions>Сварите хлопья на молоке и добавьте нарезанное яблоко.</instructions>
+    <notes>Можно подать с корицей.</notes>
+  </recipe>
+</recipes>
