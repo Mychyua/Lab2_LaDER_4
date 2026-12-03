@@ -35,7 +35,6 @@ def search_database(query):
         Q(title__iregex=pattern)
         | Q(ingredients__iregex=pattern)
         | Q(instructions__iregex=pattern)
-        | Q(notes__iregex=pattern)
     )
 
 

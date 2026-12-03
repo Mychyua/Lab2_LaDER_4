@@ -11,10 +11,6 @@
           <p class="text-break">{{ recipe.ingredients|linebreaksbr }}</p>
           <h3 class="h6">Приготовление</h3>
           <p class="text-break">{{ recipe.instructions|linebreaksbr }}</p>
-          {% if recipe.notes %}
-            <h3 class="h6">Заметка</h3>
-            <p class="text-break">{{ recipe.notes }}</p>
-          {% endif %}
           {% if source == "db" %}
             <a class="btn btn-sm btn-outline-primary" href="{% url 'edit_recipe' recipe.pk %}">Изменить</a>
             <a class="btn btn-sm btn-outline-danger" href="{% url 'delete_recipe' recipe.pk %}">Удалить</a>

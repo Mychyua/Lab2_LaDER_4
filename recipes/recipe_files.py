@@ -39,7 +39,6 @@ def read_xml(content):
             "minutes": entry.findtext("minutes"),
             "ingredients": "\n".join(item.text or "" for item in ingredients),
             "instructions": entry.findtext("instructions"),
-            "notes": entry.findtext("notes", default=""),
         }, check_duplicates=False)
         if not form.is_valid():
             field, errors = next(iter(form.errors.items()))
@@ -58,14 +57,13 @@ def write_xml(recipes):
         for item in recipe["ingredients"].splitlines():
             ET.SubElement(ingredients, "ingredient").text = item
         ET.SubElement(entry, "instructions").text = recipe["instructions"]
-        if recipe["notes"]:
-            ET.SubElement(entry, "notes").text = recipe["notes"]
     ET.indent(root)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
 def save_xml(content):
     recipes = read_xml(content)
+    content = write_xml(recipes)
     directory = settings.RECIPE_FILES_DIR
     directory.mkdir(parents=True, exist_ok=True)
     temporary = NamedTemporaryFile(dir=directory, suffix=".tmp", delete=False)

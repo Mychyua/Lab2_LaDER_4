@@ -13,7 +13,7 @@ SOURCES = {"db": "SQLite", "xml": "XML"}
 class RecipeForm(forms.ModelForm):
     class Meta:
         model = Recipe
-        fields = ["title", "minutes", "ingredients", "instructions", "notes"]
+        fields = ["title", "minutes", "ingredients", "instructions"]
         widgets = {
             "ingredients": forms.Textarea(attrs={"rows": 3}),
             "instructions": forms.Textarea(attrs={"rows": 3}),

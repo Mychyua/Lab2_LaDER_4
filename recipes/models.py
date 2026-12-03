@@ -10,7 +10,6 @@ class Recipe(models.Model):
     )
     ingredients = models.TextField("Ингредиенты", max_length=2000)
     instructions = models.TextField("Приготовление", max_length=4000)
-    notes = models.CharField("Заметка", max_length=100, blank=True)
 
     class Meta:
         ordering = ["-pk"]
